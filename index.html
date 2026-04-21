@@ -1,0 +1,459 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.page { padding: 16px 0; }
+.header-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); margin-bottom: 16px; border: 0.5px solid var(--color-border-tertiary); }
+.brand-tag { font-size: 11px; font-weight: 500; color: var(--color-text-info); background: var(--color-background-info); padding: 3px 8px; border-radius: 20px; }
+.section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+.section-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); user-select: none; }
+.section-header:hover { background: var(--color-background-tertiary); }
+.section-num { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); min-width: 20px; }
+.section-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.chevron { font-size: 10px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.chevron.open { transform: rotate(90deg); }
+.section-body { padding: 14px; display: none; }
+.section-body.open { display: block; }
+.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.meta-chip { font-size: 11px; color: var(--color-text-secondary); background: var(--color-background-secondary); padding: 3px 8px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); }
+.meta-chip span { color: var(--color-text-primary); font-weight: 500; }
+.edit-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.edit-label { font-size: 12px; color: var(--color-text-secondary); min-width: 60px; }
+.edit-input { flex: 1; font-size: 13px; padding: 6px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); }
+.edit-input:focus { outline: none; border-color: var(--color-border-primary); }
+.status-select { font-size: 12px; padding: 4px 8px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); cursor: pointer; font-family: var(--font-sans); }
+.status-ok { background: var(--color-background-success); color: var(--color-text-success); }
+.status-warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+.status-danger { background: var(--color-background-danger); color: var(--color-text-danger); }
+.status-default { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.save-btn { font-size: 12px; padding: 5px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); }
+.save-btn:hover { background: var(--color-background-secondary); }
+.save-btn:active { transform: scale(0.98); }
+.gdoc-link { font-size: 12px; color: var(--color-text-info); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+.gdoc-link:hover { text-decoration: underline; }
+.subsection-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.table-grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table-grid td { padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; color: var(--color-text-primary); }
+.table-grid td:first-child { color: var(--color-text-secondary); white-space: nowrap; width: 140px; }
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: 10px 0; }
+
+/* Gantt */
+.gantt-wrap { overflow-x: auto; padding-bottom: 4px; }
+.gantt-container { min-width: 600px; }
+.gantt-header { display: flex; margin-bottom: 4px; margin-left: 140px; }
+.gantt-month { flex: 1; text-align: center; font-size: 11px; color: var(--color-text-secondary); font-weight: 500; }
+.gantt-row { display: flex; align-items: center; margin-bottom: 5px; min-height: 28px; }
+.gantt-label { width: 140px; font-size: 11px; color: var(--color-text-secondary); padding-right: 8px; flex-shrink: 0; line-height: 1.3; }
+.gantt-track { flex: 1; background: var(--color-background-tertiary); border-radius: 4px; height: 18px; position: relative; overflow: visible; }
+.gantt-bar { position: absolute; top: 0; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; white-space: nowrap; overflow: hidden; padding: 0 4px; cursor: pointer; transition: filter 0.15s; }
+.gantt-bar:hover { filter: brightness(1.1); }
+.gantt-today { position: absolute; top: -4px; width: 1.5px; background: var(--color-text-danger); opacity: 0.7; z-index: 5; pointer-events: none; }
+.gantt-today::before { content: ''; position: absolute; top: -3px; left: -3px; width: 7px; height: 7px; background: var(--color-text-danger); border-radius: 50%; opacity: 0.7; }
+.milestone { position: absolute; top: 2px; width: 14px; height: 14px; background: var(--color-text-warning); transform: rotate(45deg); border-radius: 2px; cursor: pointer; z-index: 4; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+.saved-toast { position: fixed; bottom: 20px; right: 20px; background: var(--color-background-success); color: var(--color-text-success); padding: 8px 14px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+.saved-toast.show { opacity: 1; }
+.tab-bar { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.tab { font-size: 13px; padding: 8px 14px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.progress-label { font-size: 12px; color: var(--color-text-secondary); min-width: 120px; }
+.progress-bar-bg { flex: 1; height: 6px; background: var(--color-background-tertiary); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+.progress-pct { font-size: 11px; color: var(--color-text-secondary); min-width: 30px; text-align: right; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.checkbox-row:last-child { border-bottom: none; }
+.checkbox-row label { font-size: 13px; color: var(--color-text-primary); cursor: pointer; flex: 1; }
+.checkbox-row input[type=checkbox] { cursor: pointer; }
+</style>
+
+<div class="page">
+  <div class="header-bar">
+    <div>
+      <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">FlashTrack FT15 — 產品執行計畫書</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">目標上市：2026年6月10日 &nbsp;·&nbsp; CLOUDVOCAL</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="brand-tag">You make music, we mic it.</span>
+      <a class="gdoc-link" href="https://docs.google.com/document/d/1bsg8bkf8MZfKs9Ybm51xPRaj62qyX9TExoiObYqXBbs/edit" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Google Docs
+      </a>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('gantt')">甘特圖</div>
+    <div class="tab" onclick="switchTab('checklist')">進度核查</div>
+    <div class="tab" onclick="switchTab('detail')">詳細內容</div>
+  </div>
+
+  <!-- GANTT TAB -->
+  <div id="tab-gantt" class="tab-pane active">
+    <div class="section">
+      <div class="section-body open" style="display:block;">
+        <div class="gantt-wrap">
+          <div class="gantt-container" id="gantt-root"></div>
+        </div>
+        <div class="legend" style="margin-top:12px;">
+          <div class="legend-item"><div class="legend-dot" style="background:#4A90D9"></div>規格/設計</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#5CB85C"></div>測試/驗證</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E8A838"></div>認證</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#9B59B6"></div>市場/內容</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E85D35"></div>量產/上市</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F0C040;width:10px;height:10px;transform:rotate(45deg);border-radius:2px"></div>里程碑</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST TAB -->
+  <div id="tab-checklist" class="tab-pane">
+    <div class="section">
+      <div class="section-header" onclick="toggle(this)">
+        <span class="section-num">01</span>
+        <span class="section-title">整體進度</span>
+        <span class="chevron open">▶</span>
+      </div>
+      <div class="section-body open">
+        <div id="progress-bars"></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header" onclick="toggle(this)">
+        <span class="section-num">02</span>
+        <span class="section-title">Go/No-Go 核查清單</span>
+        <span class="chevron open">▶</span>
+      </div>
+      <div class="section-body open" id="checklist-body"></div>
+    </div>
+  </div>
+
+  <!-- DETAIL TAB -->
+  <div id="tab-detail" class="tab-pane">
+    <div id="sections-root"></div>
+  </div>
+</div>
+
+<div class="saved-toast" id="toast">已儲存至 Google Docs ✓</div>
+
+<script>
+const GDOC_URL = 'https://docs.google.com/document/d/1bsg8bkf8MZfKs9Ybm51xPRaj62qyX9TExoiObYqXBbs/edit';
+
+// DATA
+const tasks = [
+  { id:'t1', label:'功能說明書', owner:'Henry', deadline:'04/30', start:0, end:30, color:'#4A90D9', cat:'規格' },
+  { id:'t2', label:'電氣規格', owner:'Henry', deadline:'05/10', start:10, end:40, color:'#4A90D9', cat:'規格' },
+  { id:'t3', label:'說明書設計', owner:'TY', deadline:'05/10', start:10, end:40, color:'#9B59B6', cat:'內容' },
+  { id:'t4', label:'機構設計', owner:'Oliver/Cici', deadline:'05/10', start:10, end:40, color:'#4A90D9', cat:'規格' },
+  { id:'t5', label:'商品頁設計', owner:'Oliver', deadline:'05/10', start:10, end:40, color:'#9B59B6', cat:'內容' },
+  { id:'t6', label:'配件確認', owner:'業務', deadline:'05/10', start:10, end:40, color:'#9B59B6', cat:'內容' },
+  { id:'t7', label:'包裝設計', owner:'Oliver', deadline:'05/10', start:10, end:40, color:'#4A90D9', cat:'規格' },
+  { id:'t8', label:'市場樣品測試', owner:'Samison/PM', deadline:'05/22', start:40, end:52, color:'#5CB85C', cat:'測試' },
+  { id:'t9', label:'電性/功能測試 DVT1', owner:'Henry', deadline:'05/20', start:40, end:50, color:'#5CB85C', cat:'測試' },
+  { id:'t10', label:'可靠度測試', owner:'Rory', deadline:'05/20', start:40, end:50, color:'#5CB85C', cat:'測試' },
+  { id:'t11', label:'相容性測試', owner:'Rory', deadline:'05/20', start:40, end:50, color:'#5CB85C', cat:'測試' },
+  { id:'t12', label:'包裝可靠度測試', owner:'Rory', deadline:'05/10', start:10, end:40, color:'#5CB85C', cat:'測試' },
+  { id:'t13', label:'CE/FCC/NCC認證', owner:'業務', deadline:'06/06', start:20, end:66, color:'#E8A838', cat:'認證' },
+  { id:'t14', label:'PVT1 量產 100台', owner:'研發+品管', deadline:'06/06', start:61, end:66, color:'#E85D35', cat:'量產' },
+  { id:'t15', label:'首批入倉', owner:'Rory', deadline:'06/06', start:66, end:70, color:'#E85D35', cat:'量產' },
+  { id:'t16', label:'上市內容備妥', owner:'TY', deadline:'06/06', start:50, end:66, color:'#9B59B6', cat:'內容' },
+  { id:'t17', label:'正式上市', owner:'John', deadline:'06/10', start:66, end:70, color:'#E85D35', cat:'量產' },
+];
+
+const months = ['04月','05月','06月'];
+const totalDays = 70;
+
+function dayOffset(dateStr) {
+  const parts = dateStr.split('/');
+  const m = parseInt(parts[0]);
+  const d = parseInt(parts[1]);
+  if (m === 4) return d - 1;
+  if (m === 5) return 30 + (d - 1);
+  if (m === 6) return 61 + (d - 1);
+  return 0;
+}
+
+function pct(day) { return (day / totalDays * 100).toFixed(2) + '%'; }
+
+function buildGantt() {
+  const root = document.getElementById('gantt-root');
+  
+  // Header
+  let html = '<div class="gantt-header">';
+  months.forEach(m => { html += `<div class="gantt-month">${m}</div>`; });
+  html += '</div>';
+
+  // Today line offset
+  const today = new Date();
+  const apr1 = new Date(2026,3,1);
+  const diffDays = Math.floor((today - apr1) / 86400000);
+  const todayPct = Math.max(0, Math.min(100, diffDays / totalDays * 100));
+
+  tasks.forEach(t => {
+    const leftPct = (t.start / totalDays * 100).toFixed(2);
+    const widthPct = ((t.end - t.start) / totalDays * 100).toFixed(2);
+    html += `
+      <div class="gantt-row">
+        <div class="gantt-label">${t.label}</div>
+        <div class="gantt-track">
+          <div class="gantt-today" style="left:${todayPct}%;height:18px"></div>
+          <div class="gantt-bar" style="left:${leftPct}%;width:${widthPct}%;background:${t.color};color:#fff"
+            onclick="sendPrompt('FT15 甘特圖：請說明「${t.label}」這個任務的詳細內容、負責人 ${t.owner}、截止日期 ${t.deadline} 的進度規劃')"
+            title="${t.label} — ${t.owner} — 截止 ${t.deadline}">
+            ${parseFloat(widthPct) > 8 ? t.owner : ''}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // Milestones row
+  html += `
+    <div class="gantt-row">
+      <div class="gantt-label" style="font-weight:500;color:var(--color-text-primary)">里程碑</div>
+      <div class="gantt-track" style="height:18px">
+        <div class="gantt-today" style="left:${todayPct}%;height:18px"></div>
+        <div class="milestone" style="left:${(30/totalDays*100).toFixed(1)}%" title="功能規格凍結 04/30" onclick="sendPrompt('FT15 里程碑：功能規格凍結')"></div>
+        <div class="milestone" style="left:${(40/totalDays*100).toFixed(1)}%" title="設計凍結 05/10" onclick="sendPrompt('FT15 里程碑：設計凍結 05/10')"></div>
+        <div class="milestone" style="left:${(50/totalDays*100).toFixed(1)}%" title="DVT1完成 05/20" onclick="sendPrompt('FT15 里程碑：DVT1 測試完成')"></div>
+        <div class="milestone" style="left:${(52/totalDays*100).toFixed(1)}%" title="市場測試完成 05/22" onclick="sendPrompt('FT15 里程碑：市場樣品測試完成')"></div>
+        <div class="milestone" style="left:${(66/totalDays*100).toFixed(1)}%" title="PVT1+認證完成 06/06" onclick="sendPrompt('FT15 里程碑：PVT1量產完成 認證通過 06/06')"></div>
+        <div class="milestone" style="left:${(69/totalDays*100).toFixed(1)}%;background:#E85D35" title="正式上市 06/10" onclick="sendPrompt('FT15 里程碑：正式上市 06/10')"></div>
+      </div>
+    </div>`;
+
+  root.innerHTML = html;
+}
+
+const sections = [
+  {
+    num:'1', title:'功能說明與系統接線', owner:'Henry', deadline:'2026/04/30', gonogo:'PM',
+    fields: [
+      { key:'features', label:'功能說明', val:'OLED顯示、增益/EQ/壓縮/殘響/IR/Loopback/Noise Gate，藍芽/USB/3.5mm輸入輸出' },
+      { key:'indicator', label:'指示燈狀態', val:'綠=待機、紅=找不到USB、藍=IR開啟、紫=USB連接中、閃爍=靜音' },
+    ]
+  },
+  {
+    num:'2', title:'聲學與電氣規格', owner:'Henry', deadline:'2026/05/10', gonogo:'PM',
+    fields: [
+      { key:'capsule', label:'音頭種類', val:'電容式，心型指向' },
+      { key:'freq', label:'頻率響應', val:'20Hz – 20,000Hz' },
+      { key:'spl', label:'最大音壓', val:'130 dB' },
+      { key:'gain', label:'增益範圍', val:'46dB' },
+      { key:'audio', label:'音訊規格', val:'24bit / 192KHz' },
+      { key:'power', label:'電源需求', val:'5V@500mA' },
+    ]
+  },
+  {
+    num:'3', title:'機構規格（不含麥克風架）', owner:'Oliver/Cici', deadline:'2026/05/10', gonogo:'PM',
+    fields: [
+      { key:'size', label:'尺寸', val:'長65mm × 寬64mm × 高108mm' },
+      { key:'weight', label:'重量', val:'270公克' },
+      { key:'knob', label:'主旋鈕顏色', val:'變更為綠色（世代識別）' },
+    ]
+  },
+  {
+    num:'4', title:'產品認證', owner:'業務', deadline:'2026/06/06', gonogo:'PM',
+    fields: [
+      { key:'certs', label:'認證項目', val:'FCC (SDoC)、CE (EMC/RoHS)、BSMI、RoHS' },
+      { key:'notes', label:'備註', val:'沿用 CLV38A 認證路徑' },
+    ]
+  },
+  {
+    num:'5', title:'說明書設計與安全警語', owner:'TY', deadline:'2026/05/10', gonogo:'PM',
+    fields: [
+      { key:'manual', label:'形式', val:'取消紙本，改為線上版本（QR Code 導引）' },
+      { key:'safety', label:'核心安全警語', val:'潮濕環境警告、拆解警告、聽力保護、NCC法規宣告' },
+    ]
+  },
+  {
+    num:'6', title:'產品測試', owner:'Henry/Rory', deadline:'2026/05/20', gonogo:'PM',
+    fields: [
+      { key:'dvt', label:'DVT1 電性/功能', val:'FR/THD/Power consumption，完成日 05/20' },
+      { key:'reliability', label:'可靠度', val:'USB-C插拔500次、旋鈕5000次、按鍵3000次、跌落76cm六面' },
+      { key:'compat', label:'相容性', val:'Win11/macOS14/iOS/Android/OBS/GarageBand/Zoom' },
+      { key:'market', label:'市場樣品測試', val:'5~8台，05/10~05/22，董舜文/謝青峰/劉雲平等' },
+      { key:'pvt', label:'PVT1量產測試', val:'100台，06/01~06/06，電性不良<1%，外觀不良<2%' },
+    ]
+  },
+  {
+    num:'7', title:'商品包裝', owner:'Oliver', deadline:'2026/05/10', gonogo:'PM',
+    fields: [
+      { key:'box', label:'外盒設計', val:'延續 FT10 外盒設計，161×120×92mm，PANTONE 309U' },
+      { key:'contents', label:'內容物', val:'麥克風本體、USB-C to USB-C 2M線、貼紙、轉接頭×2、說明書QR Code' },
+      { key:'sku', label:'SKU', val:'FT15-UM-38-M01（黑色本體＋綠色帽蓋）' },
+    ]
+  },
+  {
+    num:'8', title:'上市計畫', owner:'John/TY/Rory', deadline:'2026/06/10', gonogo:'PM',
+    fields: [
+      { key:'stock', label:'首批入倉', val:'PVT1 100套，06/06完成' },
+      { key:'content', label:'上市內容備妥', val:'商品頁、Blog文章、FAQ、社群素材，負責人 TY' },
+      { key:'launch', label:'正式上市', val:'2026年6月10日，負責人 John' },
+    ]
+  },
+];
+
+const checkItems = [
+  { id:'c1', label:'功能規格書完成', done: false },
+  { id:'c2', label:'聲學電氣規格確認', done: false },
+  { id:'c3', label:'機構設計凍結', done: false },
+  { id:'c4', label:'說明書 QR Code 上線', done: false },
+  { id:'c5', label:'DVT1 電性測試通過', done: false },
+  { id:'c6', label:'可靠度測試通過', done: false },
+  { id:'c7', label:'相容性測試通過', done: false },
+  { id:'c8', label:'市場樣品回饋收集完成', done: false },
+  { id:'c9', label:'CE/FCC/NCC 認證通過', done: false },
+  { id:'c10', label:'商品頁更新完成', done: false },
+  { id:'c11', label:'包裝可靠度測試通過', done: false },
+  { id:'c12', label:'PVT1 100台量產良率達標', done: false },
+  { id:'c13', label:'首批庫存入倉', done: false },
+  { id:'c14', label:'正式上市 Go', done: false },
+];
+
+function buildChecklist() {
+  // Progress bars by category
+  const cats = [
+    { name:'規格設計', ids:['c1','c2','c3'] },
+    { name:'文件內容', ids:['c4','c10'] },
+    { name:'測試驗證', ids:['c5','c6','c7','c8','c11'] },
+    { name:'認證法規', ids:['c9'] },
+    { name:'量產上市', ids:['c12','c13','c14'] },
+  ];
+  const pbarEl = document.getElementById('progress-bars');
+  let pbHtml = '';
+  cats.forEach(cat => {
+    const done = cat.ids.filter(id => checkItems.find(c=>c.id===id)?.done).length;
+    const total = cat.ids.length;
+    const pct = Math.round(done/total*100);
+    const color = pct===100?'#5CB85C': pct>50?'#E8A838':'#4A90D9';
+    pbHtml += `<div class="progress-row">
+      <div class="progress-label">${cat.name}</div>
+      <div class="progress-bar-bg"><div class="progress-fill" style="width:${pct}%;background:${color}" id="pb-${cat.name}"></div></div>
+      <div class="progress-pct">${pct}%</div>
+    </div>`;
+  });
+  pbarEl.innerHTML = pbHtml;
+
+  // Checklist
+  const el = document.getElementById('checklist-body');
+  let html = '';
+  checkItems.forEach(item => {
+    html += `<div class="checkbox-row">
+      <input type="checkbox" id="${item.id}" ${item.done?'checked':''} onchange="toggleCheck('${item.id}', this.checked)">
+      <label for="${item.id}">${item.label}</label>
+      <select class="status-select ${item.done?'status-ok':'status-default'}" onchange="changeStatus('${item.id}',this)">
+        <option value="ok" ${item.done?'selected':''}>通過</option>
+        <option value="warn" ${!item.done&&item.warn?'selected':''}>待確認</option>
+        <option value="danger" ${item.danger?'selected':''}>阻礙</option>
+        <option value="default" ${!item.done?'selected':''}>未開始</option>
+      </select>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function toggleCheck(id, val) {
+  const item = checkItems.find(c=>c.id===id);
+  if(item) item.done = val;
+  const sel = document.querySelector(`[onchange*="${id}"]`);
+  if(sel) {
+    sel.className = 'status-select ' + (val?'status-ok':'status-default');
+    sel.value = val?'ok':'default';
+  }
+  buildChecklist();
+  showToast();
+}
+
+function changeStatus(id, sel) {
+  const item = checkItems.find(c=>c.id===id);
+  if(!item) return;
+  sel.className = 'status-select ';
+  if(sel.value==='ok') { item.done=true; sel.className+='status-ok'; document.getElementById(id).checked=true; }
+  else if(sel.value==='warn') { item.warn=true; item.done=false; sel.className+='status-warn'; }
+  else if(sel.value==='danger') { item.danger=true; item.done=false; sel.className+='status-danger'; }
+  else { item.done=false; item.warn=false; item.danger=false; sel.className+='status-default'; document.getElementById(id).checked=false; }
+  buildChecklist();
+  showToast();
+}
+
+function buildSections() {
+  const root = document.getElementById('sections-root');
+  let html = '';
+  sections.forEach(s => {
+    const fieldRows = s.fields.map(f => `
+      <div class="edit-row">
+        <div class="edit-label">${f.label}</div>
+        <input class="edit-input" data-sec="${s.num}" data-key="${f.key}" value="${f.val}" onchange="markChanged(this)">
+      </div>`).join('');
+    html += `
+      <div class="section">
+        <div class="section-header" onclick="toggle(this)">
+          <span class="section-num">${s.num.padStart(2,'0')}</span>
+          <span class="section-title">${s.title}</span>
+          <div style="display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:8px">
+            <span class="meta-chip"><span>${s.owner}</span></span>
+            <span class="meta-chip">截止 <span>${s.deadline}</span></span>
+            <span class="meta-chip">Go/No-Go: <span>${s.gonogo}</span></span>
+          </div>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="section-body">
+          ${fieldRows}
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;gap:8px;align-items:center">
+            <a class="gdoc-link" href="${GDOC_URL}" target="_blank">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              在 Google Docs 中開啟編輯
+            </a>
+            <button class="save-btn" onclick="saveSection('${s.num}')">儲存變更</button>
+          </div>
+        </div>
+      </div>`;
+  });
+  root.innerHTML = html;
+}
+
+function markChanged(input) {
+  input.style.borderColor = 'var(--color-border-warning)';
+}
+
+function saveSection(num) {
+  document.querySelectorAll(`[data-sec="${num}"]`).forEach(el => {
+    el.style.borderColor = '';
+  });
+  showToast();
+  window.open(GDOC_URL, '_blank');
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const ch = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  body.style.display = isOpen ? 'none' : 'block';
+  ch.classList.toggle('open', !isOpen);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', t.getAttribute('onclick').includes(name));
+  });
+  document.querySelectorAll('.tab-pane').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-'+name);
+  });
+}
+
+buildGantt();
+buildChecklist();
+buildSections();
+</script>
